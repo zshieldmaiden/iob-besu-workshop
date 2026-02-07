@@ -19,24 +19,24 @@ x-besu-def:
       --rpc-http-api=EEA,WEB3,ETH,NET,TRACE,DEBUG,ADMIN,TXPOOL,PERM,QBFT \
       --rpc-ws-api=EEA,WEB3,ETH,NET,TRACE,DEBUG,ADMIN,TXPOOL,PERM,QBFT ;
 
-#x-besu-def-attach-node:
-#  &besu-def-attach-node
-#  restart: "on-failure"
-#  image: hyperledger/besu:${BESU_VERSION:-latest}
-#  env_file:
-#    - ./config/besu/.env
-#  entrypoint:
-#    - /bin/bash
-#    - -c
-#    - |
-#
-#      cp "/config/QBFTgenesis.json" /config/genesis.json
-#
-#      /opt/besu/bin/besu \
-#      --config-file=/config/config-attach-node.toml \
-#      --p2p-host=$$(hostname -i) \
-#      --rpc-http-api=EEA,WEB3,ETH,NET,TRACE,DEBUG,ADMIN,TXPOOL,PERM,QBFT \
-#      --rpc-ws-api=EEA,WEB3,ETH,NET,TRACE,DEBUG,ADMIN,TXPOOL,PERM,QBFT ;
+x-besu-def-attach-node:
+  &besu-def-attach-node
+  restart: "on-failure"
+  image: hyperledger/besu:${BESU_VERSION:-latest}
+  env_file:
+    - ./config/besu/.env
+  entrypoint:
+    - /bin/bash
+    - -c
+    - |
+
+      cp "/config/QBFTgenesis.json" /config/genesis.json
+
+      /opt/besu/bin/besu \
+      --config-file=/config/config-attach-node.toml \
+      --p2p-host=$$(hostname -i) \
+      --rpc-http-api=EEA,WEB3,ETH,NET,TRACE,DEBUG,ADMIN,TXPOOL,PERM,QBFT \
+      --rpc-ws-api=EEA,WEB3,ETH,NET,TRACE,DEBUG,ADMIN,TXPOOL,PERM,QBFT ;
 
 services:
 
@@ -128,27 +128,27 @@ services:
         ipv4_address: 172.16.239.14
 
 
-#  validator5:
-#    << : *besu-def-attach-node
-#    container_name: validator5
-#    ports:
-#      - 21005:8545/tcp
-#      - 30303
-#      - 9545
-#    environment:
-#      - OTEL_RESOURCE_ATTRIBUTES=service.name=validator5,service.version=${BESU_VERSION:-latest}
-#      - SERVICE_NAME=validator5
-#    labels:
-#      - "consensus=besu"
-#    volumes:
-#      - ./config/besu/:/config
-#      - ./config/nodes/validator5:/opt/besu/keys
-#      - ./logs/besu:/tmp/besu
-#    depends_on:
-#      - validator1
-#    networks:
-#      network2:
-#        ipv4_address: 172.16.239.20
+  validator5:
+    << : *besu-def-attach-node
+    container_name: validator5
+    ports:
+      - 21005:8545/tcp
+      - 30303
+      - 9545
+    environment:
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=validator5,service.version=${BESU_VERSION:-latest}
+      - SERVICE_NAME=validator5
+    labels:
+      - "consensus=besu"
+    volumes:
+      - ./config/besu/:/config
+      - ./config/nodes/validator5:/opt/besu/keys
+      - ./logs/besu:/tmp/besu
+    depends_on:
+      - validator1
+    networks:
+      network2:
+        ipv4_address: 172.16.239.20
 
   rpcnode:
     << : *besu-def
@@ -185,58 +185,58 @@ services:
         ipv4_address: 172.16.239.31
 
 #MONITORING
-  # prometheus:
-  #   image: "prom/prometheus:v2.46.0"
-  #   container_name: prometheus
-  #   volumes:
-  #     - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
-  #     - prometheus:/prometheus
-  #   command:
-  #     - --config.file=/etc/prometheus/prometheus.yml
-  #   ports:
-  #     - 9090:9090/tcp
-  #   networks:
-  #     iob-besu-network:
-  #       ipv4_address: 172.16.239.32
+  prometheus:
+    image: "prom/prometheus:v2.46.0"
+    container_name: prometheus
+    volumes:
+      - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    ports:
+      - 9090:9090/tcp
+    networks:
+      iob-besu-network:
+        ipv4_address: 172.16.239.32
 
-  # grafana:
-  #   image: "grafana/grafana:10.1.0"
-  #   container_name: grafana
-  #   environment:
-  #     - GF_AUTH_ANONYMOUS_ENABLED=true
-  #     - GF_USERS_VIEWERS_CAN_EDIT=true
-  #   volumes:
-  #     - ./config/grafana/provisioning/:/etc/grafana/provisioning/
-  #     - grafana:/var/lib/grafana
-  #   ports:
-  #     - 3000:3000/tcp
-  #   networks:
-  #     iob-besu-network:
-  #       ipv4_address: 172.16.239.33
+  grafana:
+    image: "grafana/grafana:10.1.0"
+    container_name: grafana
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_USERS_VIEWERS_CAN_EDIT=true
+    volumes:
+      - ./config/grafana/provisioning/:/etc/grafana/provisioning/
+      - grafana:/var/lib/grafana
+    ports:
+      - 3000:3000/tcp
+    networks:
+      iob-besu-network:
+        ipv4_address: 172.16.239.33
 
-  # loki:
-  #   image: "grafana/loki:2.8.4"
-  #   container_name: loki
-  #   volumes:
-  #     - ./loki/loki.yml:/etc/loki/local-config.yaml
-  #   command: -config.file=/etc/loki/local-config.yaml
-  #   ports:
-  #     - 3100:3100/tcp
-  #   networks:
-  #     iob-besu-network:
-  #       ipv4_address: 172.16.239.34
+  loki:
+    image: "grafana/loki:2.8.4"
+    container_name: loki
+    volumes:
+      - ./loki/loki.yml:/etc/loki/local-config.yaml
+    command: -config.file=/etc/loki/local-config.yaml
+    ports:
+      - 3100:3100/tcp
+    networks:
+      iob-besu-network:
+        ipv4_address: 172.16.239.34
 
-  # promtail:
-  #   image: "grafana/promtail:2.8.4"
-  #   container_name: promtail
-  #   volumes:
-  #     - ./logs:/var/log
-  #     - ./promtail/promtail.yml:/etc/promtail/config.yml
-  #     - /var/run/docker.sock:/var/run/docker.sock
-  #   command: -config.file=/etc/promtail/config.yml
-  #   networks:
-  #     iob-besu-network:
-  #       ipv4_address: 172.16.239.35
+  promtail:
+    image: "grafana/promtail:2.8.4"
+    container_name: promtail
+    volumes:
+      - ./logs:/var/log
+      - ./promtail/promtail.yml:/etc/promtail/config.yml
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: -config.file=/etc/promtail/config.yml
+    networks:
+      iob-besu-network:
+        ipv4_address: 172.16.239.35
 
 volumes:
   public-keys:
@@ -251,6 +251,6 @@ networks:
     ipam:
       config:
         - subnet: 172.16.239.0/24
-#  network2:
-#    name: iob-besu-network
-#    external: true
+  network2:
+    name: iob-besu-network
+    external: true
